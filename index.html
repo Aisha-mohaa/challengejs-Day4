@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz app</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+  <div class="bg-white shadow-lg rounded-xl p-6 w-96 text-center space-y-4">
+    <h2 class="text-2xl font-bold text-gray-700">Simple Quiz</h2>
+    
+    <!-- Question -->
+    <div id="question" class="text-lg font-medium text-gray-800"></div>
+    
+    <!-- Options -->
+    <form id="quizForm" class="space-y-2 text-left"></form>
+    
+    <!-- Next button -->
+    <button id="nextBtn" 
+            class="bg-blue-500 text-white px-4 py-2 rounded-lg w-full hover:bg-blue-600">
+      Next
+    </button>
+
+    <!-- Result -->
+    <div id="result" class="text-xl font-semibold text-green-600 hidden"></div>
+  </div>
+
+  <script>
+    // Su'aalaha (multiple choice)
+    const quizData = [
+      {
+        question: "1. What does HTML stand for?",
+        options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlink Tool Management"],
+        answer: "Hyper Text Markup Language"
+      },
+      {
+        question: "2. Which language is used for styling web pages?",
+        options: ["Python", "CSS", "C++"],
+        answer: "CSS"
+      },
+      {
+        question: "3. JavaScript can be used for?",
+        options: ["Web Development", "Cooking", "Driving"],
+        answer: "Web Development"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const quizForm = document.getElementById("quizForm");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+
+    // Load question
+    function loadQuestion() {
+      let q = quizData[currentQuestion];
+      questionEl.textContent = q.question;
+      quizForm.innerHTML = "";
+
+      q.options.forEach((opt, index) => {
+        let div = document.createElement("div");
+        div.innerHTML = `
+          <label class="flex items-center space-x-2">
+            <input type="radio" name="option" value="${opt}" class="text-blue-500">
+            <span>${opt}</span>
+          </label>
+        `;
+        quizForm.appendChild(div);
+      });
+    }
+
+    // Check answer
+    function checkAnswer() {
+      const selected = document.querySelector('input[name="option"]:checked');
+      if (selected) {
+        if (selected.value === quizData[currentQuestion].answer) {
+          score++;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    // Next button
+    nextBtn.addEventListener("click", () => {
+      if (!checkAnswer()) {
+        alert("Please select an answer!");
+        return;
+      }
+
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    // Show result
+    function showResult() {
+      questionEl.style.display = "none";
+      quizForm.style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.classList.remove("hidden");
+      resultEl.textContent = `Your Score: ${score} / ${quizData.length}`;
+    }
+
+    // Start quiz
+    loadQuestion();
+  </script>
+
+</body>
+</html>
